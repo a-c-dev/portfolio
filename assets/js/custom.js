@@ -8,11 +8,13 @@
 	if (!lightbox) return;
 
 	var lightboxImg = lightbox.querySelector('.lightbox-content img');
+	var lightboxVideo = lightbox.querySelector('.lightbox-video');
 	var lightboxCaption = lightbox.querySelector('.lightbox-caption');
 	var closeButton = lightbox.querySelector('.lightbox-close');
 	var prevButton = lightbox.querySelector('.lightbox-prev');
 	var nextButton = lightbox.querySelector('.lightbox-next');
 
+	var EMPTY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 	var currentGallery = [];
 	var currentIndex = 0;
 
@@ -30,7 +32,21 @@
 	function show(index) {
 		currentIndex = (index + currentGallery.length) % currentGallery.length;
 		var trigger = currentGallery[currentIndex];
-		lightboxImg.src = trigger.getAttribute('href');
+		var href = trigger.getAttribute('href');
+		var isVideo = /\.mp4$/i.test(href);
+		lightboxVideo.pause();
+		lightboxImg.hidden = isVideo;
+		lightboxVideo.hidden = !isVideo;
+		if (isVideo) {
+			lightboxVideo.src = href;
+			lightboxVideo.load();
+			lightboxVideo.setAttribute('aria-label', captionFor(trigger));
+			lightboxImg.src = EMPTY;
+		} else {
+			lightboxVideo.removeAttribute('src');
+			lightboxVideo.load();
+			lightboxImg.src = href;
+		}
 		lightboxImg.alt = captionFor(trigger);
 		lightboxCaption.textContent = captionFor(trigger);
 	}
@@ -46,7 +62,10 @@
 	function close() {
 		lightbox.classList.remove('is-open');
 		lightbox.setAttribute('aria-hidden', 'true');
-		lightboxImg.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		lightboxImg.src = EMPTY;
+		lightboxVideo.pause();
+		lightboxVideo.removeAttribute('src');
+		lightboxVideo.load();
 	}
 
 	document.addEventListener('click', function (event) {

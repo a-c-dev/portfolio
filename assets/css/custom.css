@@ -269,7 +269,8 @@ input[type="reset"]:hover {
   align-items: center;
 }
 
-.lightbox-content img {
+.lightbox-content img,
+.lightbox-content video {
   display: block;
   max-width: 90vw;
   max-height: 80vh;
@@ -277,6 +278,8 @@ input[type="reset"]:hover {
   height: auto;
   object-fit: contain;
 }
+
+.lightbox-content [hidden] { display: none; }
 
 .lightbox-caption {
   color: #fff;
